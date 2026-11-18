@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="732" viewBox="0 0 480 732" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How SiltWeaver works</title>
+<desc id="figure-description">SiltWeaver, homology: 5 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="731" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">SiltWeaver</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">homology · default run in the frozen source</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,189 V213" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,302 V326" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,415 V439" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,528 V552" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,620 V644" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M125,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="queries"/>
+<path d="M355,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="database"/>
+<g data-stage="choose">
+<rect x="16" y="136" width="448" height="53" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Choose the search strategy</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Check file sizes before attempting a joint query and database search.</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="213" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="232.96" font-size="11" fill="#56657a" font-weight="600">Gapped alignment · If small inputs</text>
+<text x="28" y="255.04" font-size="14" fill="#202c3a" font-weight="600">Build a sequence graph</text>
+<text x="28" y="275.32" font-size="12" fill="#56657a">Group identical sequences and score direct links among query and</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">database proteins.</text>
+</g>
+<g data-stage="profile">
+<rect x="16" y="326" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="338" width="8" height="8" transform="rotate(45 32 342)" fill="#D55E00"/>
+<text x="40" y="345.96" font-size="11" fill="#56657a" font-weight="600">Scoring system · If small inputs</text>
+<text x="28" y="368.04" font-size="14" fill="#202c3a" font-weight="600">Refine profiles and rank</text>
+<text x="28" y="388.32" font-size="12" fill="#56657a">Update residue profiles from neighbours and combine direct,</text>
+<text x="28" y="403.32" font-size="12" fill="#56657a">neighbourhood and group support.</text>
+</g>
+<g data-stage="stream">
+<rect x="16" y="439" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="451" width="8" height="8" transform="rotate(45 32 455)" fill="#D55E00"/>
+<text x="40" y="458.96" font-size="11" fill="#56657a" font-weight="600">Index · Seeding · If large inputs</text>
+<text x="28" y="481.04" font-size="14" fill="#202c3a" font-weight="600">Scan the database twice</text>
+<text x="28" y="501.32" font-size="12" fill="#56657a">Build spaced-seed query indices and rescan the database with</text>
+<text x="28" y="516.32" font-size="12" fill="#56657a">updated profiles.</text>
+</g>
+<g data-stage="write">
+<rect x="16" y="552" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="573.04" font-size="14" fill="#202c3a" font-weight="600">Write ranked target hits</text>
+<text x="28" y="593.32" font-size="12" fill="#56657a">Trim and sort hits for each query, then write target names, estimated</text>
+<text x="28" y="608.32" font-size="12" fill="#56657a">E-values and bit scores.</text>
+</g>
+<g data-input="queries">
+<rect x="16" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
+<text x="125" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Queries</text>
+<text x="125" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">protein FASTA</text>
+</g>
+<g data-input="database">
+<rect x="246" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
+<text x="355" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Database</text>
+<text x="355" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">protein FASTA</text>
+</g>
+<g>
+<rect x="16" y="644" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="664.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Ranked hits</text>
+<text x="240" y="681.96" font-size="11" fill="#56657a" text-anchor="middle">TSV</text>
+</g>
+<rect x="16" y="710" width="8" height="8" transform="rotate(45 20 714)" fill="#D55E00"/>
+<text x="30" y="717.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

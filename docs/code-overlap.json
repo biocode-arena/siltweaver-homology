@@ -1,0 +1,47 @@
+{
+  "tokens": 40059,
+  "languages": {
+    "C++": 100.0
+  },
+  "any": 1.9,
+  "overlap": [
+    {
+      "package": "LAST",
+      "percent": 0.8,
+      "version": "1654",
+      "matched_tokens": 301
+    },
+    {
+      "package": "MMseqs2",
+      "percent": 0.8,
+      "version": "18-8cc5c",
+      "matched_tokens": 301
+    },
+    {
+      "package": "DIAMOND",
+      "percent": 0.7,
+      "version": "2.2.5",
+      "matched_tokens": 268
+    },
+    {
+      "package": "BLAST+",
+      "percent": 0.3,
+      "version": "2.17.0",
+      "matched_tokens": 123
+    }
+  ],
+  "tool": "SiltWeaver",
+  "category": "homology",
+  "artifact_sha256": "4a0850f0892f6f48e5bedecbcce78cc7fe8530d472e0065e898c76660930a80b",
+  "matched_tokens_any": 768,
+  "method": {
+    "k": 40,
+    "min_distinct": 8,
+    "noise_floor_median": 0.0,
+    "noise_floor_p95": 0.74,
+    "summary": "Share of a tool's source tokens, with names, numbers and strings normalized, inside a run of 40 tokens that also occurs in the source of an established tool of the same category, ignoring runs with fewer than 8 distinct symbols (tables, repetitive blocks).",
+    "tokenizer": "pygments 2.21.0"
+  },
+  "source_manifest_sha256": "d59e2d5bdbf8dc8a26b038b03551e55bc6c275fd2b3c5105ce39ea0070bb771b",
+  "unavailable": {}
+}

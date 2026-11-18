@@ -1,0 +1,1032 @@
+{
+  "schema_version": "candidate-design-summary/1",
+  "artifact_sha256": "4a0850f0892f6f48e5bedecbcce78cc7fe8530d472e0065e898c76660930a80b",
+  "tool": "SiltWeaver",
+  "category": "homology",
+  "ontology": {
+    "file": "ontology_v1.yaml",
+    "version": 1,
+    "sha256": "ab7e79d3de0d00a8001bf7c6d1da902a9f4fa731a5fbd2d0fb8173b3e01df124",
+    "status": "draft"
+  },
+  "reference": {
+    "id": "homology_sota_v1",
+    "file": "reference/homology_sota_v1.json",
+    "sha256": "6830a439e152765ff9d1fdd56455c5ddc35da74420e3608485aaab186e244a0f",
+    "tools": [
+      "mmseqs-gpu",
+      "diamond-ultra",
+      "mmseqs",
+      "mmseqs-s75",
+      "last",
+      "diamond-fast",
+      "blastp"
+    ]
+  },
+  "anchors_checked": 258,
+  "analysis_model": "gpt-6.2-astra",
+  "model_effort": "high",
+  "extraction_sha256": "42ea343042beb88de4becee12085b954be4ca564914330b9cff28442df62711d",
+  "mapping_sha256": "4e7babec841a5ee7120384986f43db35cf82aa498d2ba1192ed78852ce344f85",
+  "method_similarity": {
+    "mmseqs-gpu": 0.2835820895522388,
+    "diamond-ultra": 0.3330815709969788,
+    "mmseqs": 0.37662337662337664,
+    "mmseqs-s75": 0.4074074074074074,
+    "last": 0.23076923076923078,
+    "diamond-fast": 0.33582089552238803,
+    "blastp": 0.42168674698795183
+  },
+  "components": [
+    {
+      "slot": "sequence_representation",
+      "concept": "sequence_representation/alphabet/full_amino_acid_alphabet/unlisted",
+      "mechanism": "Residue-level comparisons distinguish the 20 standard amino acids, map five ambiguity codes to canonical residues, and use a separate unknown code.",
+      "evidence": [
+        {
+          "file": "core.hpp",
+          "lines": [
+            24,
+            25
+          ],
+          "snippet": "static const char alphabet[] = \"ARNDCQEGHILKMFPSTWYV\";"
+        },
+        {
+          "file": "core.hpp",
+          "lines": [
+            70,
+            74
+          ],
+          "snippet": "aa[alphabet[i]] = aa[alphabet[i]+32] = i;"
+        },
+        {
+          "file": "core.hpp",
+          "lines": [
+            70,
+            75
+          ],
+          "snippet": "aa[ambiguous[i]]=aa[ambiguous[i]+32]=aa[canonical[i]];"
+        },
+        {
+          "file": "core.hpp",
+          "lines": [
+            110,
+            114
+          ],
+          "snippet": "std::copy_n(matrix[s[i]],21,rows[i].begin());"
+        }
+      ]
+    },
+    {
+      "slot": "sequence_representation",
+      "concept": "sequence_representation/alphabet/reduced_amino_acid_alphabet/unlisted",
+      "mechanism": "The streaming search groups known residues into 13 classes for word matching and flank verification.",
+      "evidence": [
+        {
+          "file": "index.hpp",
+          "lines": [
+            4,
+            5
+          ],
+          "snippet": "{0,1,2,3,4,2,3,5,6,7,7,1,8,9,10,11,11,12,9,7,15,"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            717,
+            725
+          ],
+          "snippet": "r[i]=reduced[s[i]];ambiguous|=s[i]>=20;"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            305,
+            316
+          ],
+          "snippet": "int g=reduced[a], val=4*prof.rows[i][a]+(a==s[i]);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            436,
+            439
+          ],
+          "snippet": "list->matching(lo,hi,flank,s.size()<26 ? 0 : min_flanks,"
+        }
+      ]
+    },
+    {
+      "slot": "sequence_representation",
+      "concept": "sequence_representation/alphabet/discretized_profile_alphabet/unlisted",
+      "mechanism": "Each known profile column is encoded by its nearest emission-and-context center among the centers for its dominant residue.",
+      "evidence": [
+        {
+          "file": "columns.hpp",
+          "lines": [
+            30,
+            37
+          ],
+          "snippet": "if(c[i][a]>c[i][dom]) dom=a;"
+        },
+        {
+          "file": "columns.hpp",
+          "lines": [
+            120,
+            125
+          ],
+          "snippet": "s[i]=original[i]<20 ? closest(dom,f) : uint16_t(states-1);"
+        },
+        {
+          "file": "columns.hpp",
+          "lines": [
+            74,
+            81
+          ],
+          "snippet": "centers[lo+k]=sample[std::max_element(nearest.begin(),nearest.end())-nearest.begin()];"
+        },
+        {
+          "file": "columns.hpp",
+          "lines": [
+            81,
+            91
+          ],
+          "snippet": "centers[lo+k][j]=sums[k][j]/counts[k];"
+        },
+        {
+          "file": "network.hpp",
+          "lines": [
+            57,
+            65
+          ],
+          "snippet": "return space->book.scores[a[i]][b[j]];"
+        }
+      ]
+    },
+    {
+      "slot": "index",
+      "concept": "index/word_tables/query_word_table/unlisted",
+      "mechanism": "Each streaming pass builds posting lists of query words and their profile-derived neighbors, then probes the lists while scanning target sequences.",
+      "evidence": [
+        {
+          "file": "stream.hpp",
+          "lines": [
+            674,
+            682
+          ],
+          "snippet": "indices.emplace_back(units,Pattern{0,1,3,5,6,8},pass?8:4,pass?58:25);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            221,
+            224
+          ],
+          "snippet": "signatures[i]=p.flank;locations[i]={p.unit,p.pos};"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            372,
+            375
+          ],
+          "snippet": "postings.write(next[w.key]++,windows[w.location]);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            425,
+            435
+          ],
+          "snippet": "if(lo==hi || hi-lo>limit) continue;"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            436,
+            439
+          ],
+          "snippet": "list->matching(lo,hi,flank,s.size()<26 ? 0 : min_flanks,"
+        }
+      ]
+    },
+    {
+      "slot": "seeding",
+      "concept": "seeding/exact_words/spaced_seed/shape_set",
+      "mechanism": "A target can generate a hit by matching selected reduced-alphabet offsets of one active shape, with one shape on the first pass and three on the second.",
+      "evidence": [
+        {
+          "file": "stream.hpp",
+          "lines": [
+            674,
+            682
+          ],
+          "snippet": "indices.emplace_back(units,Pattern{0,1,3,5,6,8},pass?8:4,pass?58:25);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            679,
+            682
+          ],
+          "snippet": "if(pass) indices.emplace_back(units,Pattern{0,2,4,7,9,10},8,34);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            679,
+            682
+          ],
+          "snippet": "if(pass) indices.emplace_back(units,Pattern{0,3,5,8,11,14},5,40,true);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            283,
+            288
+          ],
+          "snippet": "if(shape.weight==6) k+=371293u*s[p[5]];"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            425,
+            435
+          ],
+          "snippet": "int word_span=p[2+level]+1;"
+        }
+      ]
+    },
+    {
+      "slot": "seeding",
+      "concept": "seeding/inexact_words/neighbourhood_words/score_threshold_list",
+      "mechanism": "Primary query profiles contribute alternative reduced words selected by position-specific score loss and a limit on the number retained.",
+      "evidence": [
+        {
+          "file": "stream.hpp",
+          "lines": [
+            305,
+            316
+          ],
+          "snippet": "int g=reduced[a], val=4*prof.rows[i][a]+(a==s[i]);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            326,
+            332
+          ],
+          "snippet": "if(unit.variant || neighbors<=1) continue;"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            336,
+            342
+          ],
+          "snippet": "if(drop>21) continue;"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            347,
+            354
+          ],
+          "snippet": "alt[k].pos!=alt[0].pos && alt[k].drop+alt[0].drop<=13 && kept<neighbors"
+        }
+      ]
+    },
+    {
+      "slot": "seeding",
+      "concept": "seeding/position_sampling/seed_position_sampling/fixed_step",
+      "mechanism": "The sparse shape indexes alternate query starts on sufficiently long queries, and target lookup can visit regularly spaced starts with a stride set for the current scan.",
+      "evidence": [
+        {
+          "file": "stream.hpp",
+          "lines": [
+            318,
+            324
+          ],
+          "snippet": "i+=sparse && n>=96 ? 2 : 1"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            731,
+            742
+          ],
+          "snippet": "int phase=(unsigned(t)+ordinal+k)%stride;"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            740,
+            742
+          ],
+          "snippet": "pass ? 29+int((report-24)*.55f)+effort : 34+int((inclusion-35)*.25f),3,stride,phase"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            731,
+            742
+          ],
+          "snippet": "else stride=2*effort-3+2*int(k);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            846,
+            851
+          ],
+          "snippet": "effort=std::min(5,effort+1+(ratio>1.65));"
+        }
+      ]
+    },
+    {
+      "slot": "prefilter",
+      "concept": "prefilter/ungapped_filtering/exhaustive_ungapped_scan/unlisted",
+      "mechanism": "Graph construction screens unseeded sequence pairs by their best ungapped local score, with an analogous state-space screen that a sufficiently strong earlier edge can bypass.",
+      "evidence": [
+        {
+          "file": "network.hpp",
+          "lines": [
+            30,
+            39
+          ],
+          "snippet": "for(int t=q+1;t<(int)nodes.size();++t)"
+        },
+        {
+          "file": "network.hpp",
+          "lines": [
+            33,
+            39
+          ],
+          "snippet": "if(screen(profile,nodes[t].seq)<33+2.4f*len) continue;"
+        },
+        {
+          "file": "columns.hpp",
+          "lines": [
+            196,
+            204
+          ],
+          "snippet": "h[i]=std::max(0,h[i-1]+column[i-1]);"
+        },
+        {
+          "file": "network.hpp",
+          "lines": [
+            103,
+            109
+          ],
+          "snippet": "if(previous[t]<24 && scan(p,states[t])<ColumnBook::precision*(29.f+2.f*len)) continue;"
+        },
+        {
+          "file": "cohort.hpp",
+          "lines": [
+            210,
+            216
+          ],
+          "snippet": "if(gapless(raw[i],seq[j])<29+2*(comp[i].length_term+comp[j].length_term)) continue;"
+        },
+        {
+          "file": "cohort.hpp",
+          "lines": [
+            257,
+            264
+          ],
+          "snippet": "if(b<85.f && (b>=26 || screen(p,states[j])>=ColumnBook::precision*(32.f+2.f*len)))"
+        }
+      ]
+    },
+    {
+      "slot": "prefilter",
+      "concept": "prefilter/ungapped_filtering/ungapped_extension/fixed_window_hamming",
+      "mechanism": "The streaming lookup counts reduced-letter identities at eight flank positions on each side of the shape and ordinarily requires a minimum count.",
+      "evidence": [
+        {
+          "file": "stream.hpp",
+          "lines": [
+            322,
+            332
+          ],
+          "snippet": "windows.push_back({n<26 ? UINT64_MAX : flank_code(raw+i,shape.span),u,unsigned(i)});"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            213,
+            215
+          ],
+          "snippet": "uint64_t(eight_groups(g-8)) | (uint64_t(eight_groups(g+span))<<32)"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            240,
+            243
+          ],
+          "snippet": "__builtin_popcountll(~diff&0x1111111111111111ULL)>=cutoff"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            436,
+            439
+          ],
+          "snippet": "list->matching(lo,hi,flank,s.size()<26 ? 0 : min_flanks,"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            429,
+            438
+          ],
+          "snippet": "uint64_t flank=flank_code(red+j,span);"
+        }
+      ]
+    },
+    {
+      "slot": "prefilter",
+      "concept": "prefilter/ungapped_filtering/ungapped_extension/unlisted",
+      "mechanism": "A centered seed score adds the two best nonnegative outward prefix sums of clipped position-specific substitution scores in a fixed diagonal window.",
+      "evidence": [
+        {
+          "file": "stream.hpp",
+          "lines": [
+            179,
+            188
+          ],
+          "snippet": "sum+=std::clamp(int(p.p->rows[i][target[j]]),-5,10);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            179,
+            188
+          ],
+          "snippet": "int begin=direction<0 ? 3 : 4,best=0,sum=0;"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            447,
+            465
+          ],
+          "snippet": "if(!paired && value<cutoff-7) return;"
+        }
+      ]
+    },
+    {
+      "slot": "prefilter",
+      "concept": "prefilter/ungapped_filtering/ungapped_extension/x_drop",
+      "mechanism": "Selected borderline or competing anchors undergo a further ungapped profile extension that stops when the running score falls sufficiently below its best value.",
+      "evidence": [
+        {
+          "file": "stream.hpp",
+          "lines": [
+            462,
+            466
+          ],
+          "snippet": "if(value<cutoff || seen) value=window_pssm(*unit.p,loc.pos,s,j,word_span,14);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            379,
+            395
+          ],
+          "snippet": "if(best-sum>=drop) break;"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            383,
+            395
+          ],
+          "snippet": "n=std::min({p.length-i,int(s.size())-j,span+45});"
+        }
+      ]
+    },
+    {
+      "slot": "gapped_alignment",
+      "concept": "gapped_alignment/matrix_dp/full_matrix_dp/local_smith_waterman_gotoh",
+      "mechanism": "The main alignment takes the maximum cell of a zero-restarting affine-gap recurrence over the query and the selected target sequence or target window.",
+      "evidence": [
+        {
+          "file": "profile.hpp",
+          "lines": [
+            77,
+            84
+          ],
+          "snippet": "int eg=ee[j]-extend,eo=prev-open,fg=f-extend,fo=hh[j-1]-open;"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            79,
+            84
+          ],
+          "snippet": "int d=diag+score(i-1,j-1),h=std::max({0,d,e,f});"
+        },
+        {
+          "file": "core.hpp",
+          "lines": [
+            173,
+            181
+          ],
+          "snippet": "best=std::max(best,h[i]);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            488,
+            499
+          ],
+          "snippet": "int aligned=smith_waterman(m.profile,window);"
+        }
+      ]
+    },
+    {
+      "slot": "gapped_alignment",
+      "concept": "gapped_alignment/probabilistic_dp/pairwise_alignment_ensemble/unlisted",
+      "mechanism": "For selected small-path candidates, a second dynamic program sums local alignment path weights with two gap regimes and uses the log partition sum to adjust the rank.",
+      "evidence": [
+        {
+          "file": "forward.hpp",
+          "lines": [
+            23,
+            35
+          ],
+          "snippet": "diag=total[j];total[j]=m+del[j]+long_del[j]+insert+long_insert;"
+        },
+        {
+          "file": "forward.hpp",
+          "lines": [
+            5,
+            9
+          ],
+          "snippet": "odds[i*b.states+j]=std::exp(inverse_temp*b.scores[i][j]/ColumnBook::precision);"
+        },
+        {
+          "file": "forward.hpp",
+          "lines": [
+            24,
+            28
+          ],
+          "snippet": "del[j]=op*match[j]+ex*del[j];long_del[j]=op2*match[j]+ex2*long_del[j];"
+        },
+        {
+          "file": "forward.hpp",
+          "lines": [
+            28,
+            35
+          ],
+          "snippet": "return (std::log(std::max(z,1.e-200))+logscale)/inverse_temp;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            110,
+            115
+          ],
+          "snippet": "hit.extra=std::clamp(.24f*(evidence-22.f),-1.4f,2.5f);"
+        }
+      ]
+    },
+    {
+      "slot": "scoring_system",
+      "concept": "scoring_system/substitution_scoring/matrix_with_affine_gaps/unlisted",
+      "mechanism": "Base residue alignments use BLOSUM62 substitution scores with separate gap-opening and gap-extension costs.",
+      "evidence": [
+        {
+          "file": "core.hpp",
+          "lines": [
+            25,
+            46
+          ],
+          "snippet": "{ 4,-1,-2,-2, 0,-1,-1, 0,-2,-1,-1,-1,-1,-2,-1, 1, 0,-3,-2, 0,-1}"
+        },
+        {
+          "file": "core.hpp",
+          "lines": [
+            110,
+            114
+          ],
+          "snippet": "std::copy_n(matrix[s[i]],21,rows[i].begin());"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            63,
+            65
+          ],
+          "snippet": "Score score,int open=12,int extend=1"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            77,
+            84
+          ],
+          "snippet": "int eg=ee[j]-extend,eo=prev-open,fg=f-extend,fo=hh[j-1]-open;"
+        }
+      ]
+    },
+    {
+      "slot": "scoring_system",
+      "concept": "scoring_system/profile_scoring/position_specific_score_matrix/iterated_alignment_pssm",
+      "mechanism": "Aligned hits from preceding searches supply weighted residue observations that are smoothed and converted to position-specific log-odds rows.",
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            40,
+            46
+          ],
+          "snippet": "graph.make_profiles(graph.raw,36,&columns,false,nullptr,&beliefs);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            44,
+            49
+          ],
+          "snippet": "graph.make_profiles(neighbors,34.5f,&columns,false,&first_space,&next_beliefs,&beliefs);"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            189,
+            196
+          ],
+          "snippet": "w+=1.f/(kinds[i]*copies[i][a]);"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            231,
+            236
+          ],
+          "snippet": "float prob=(1-alpha)*pseudo[b]+alpha*obs[b];"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            225,
+            236
+          ],
+          "snippet": "p.rows[i][b]=std::clamp(int(std::lround(std::log(prob/background[b])/.318f)),-16,18);"
+        }
+      ]
+    },
+    {
+      "slot": "scoring_system",
+      "concept": "scoring_system/composition_adjustment/pairwise_matrix_adjustment/unlisted",
+      "mechanism": "An exponential moment under the query and target compositions sets a pair-specific multiplier on the raw residue or profile alignment score.",
+      "evidence": [
+        {
+          "file": "profile.hpp",
+          "lines": [
+            25,
+            31
+          ],
+          "snippet": "x[a][b]=std::exp(.318f*matrix[a][b]);"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            39,
+            43
+          ],
+          "snippet": "float w=inv*table[128+r[b]];"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            45,
+            51
+          ],
+          "snippet": "return std::max(.48f,1.f-(m-1.f)/std::max(.12f,.318f*deriv-.8f*(m-1.f)));"
+        },
+        {
+          "file": "profile.hpp",
+          "lines": [
+            54,
+            56
+          ],
+          "snippet": "return 4.60824f+.385199f*raw*q.scale(t)-.9f*(qc.length_term+t.length_term);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            484,
+            487
+          ],
+          "snippet": "target=Composition(window);target.length_term=whole.length_term;"
+        }
+      ]
+    },
+    {
+      "slot": "scoring_system",
+      "concept": "scoring_system/composition_adjustment/local_composition_bias_correction/unlisted",
+      "mechanism": "Column scoring downweights an emission feature when its residue has high mean abundance in the surrounding sequence window.",
+      "evidence": [
+        {
+          "file": "columns.hpp",
+          "lines": [
+            21,
+            28
+          ],
+          "snippet": "inv[a]=1.f/(255.f*std::sqrt(.62f*background[a]+.38f*local));"
+        },
+        {
+          "file": "columns.hpp",
+          "lines": [
+            94,
+            102
+          ],
+          "snippet": "base=std::max(.01f,base);goal[i]+=freq[j]*base;"
+        },
+        {
+          "file": "columns.hpp",
+          "lines": [
+            98,
+            103
+          ],
+          "snippet": "odds[i*states+j]=base*std::exp(.38f*context_term);"
+        }
+      ]
+    },
+    {
+      "slot": "statistics",
+      "concept": "statistics/extreme_value_parameters/empirical_null_fit/unlisted",
+      "mechanism": "The search estimates centers and widths of learned-state control scores from alignments against reversed sequences and uses them to calibrate forward scores.",
+      "evidence": [
+        {
+          "file": "network.hpp",
+          "lines": [
+            84,
+            91
+          ],
+          "snippet": "v=to_bits*smith_waterman(p,reversed[t],op,ex)+4.61f-composition[q].length_term-composition[t].length_term;"
+        },
+        {
+          "file": "network.hpp",
+          "lines": [
+            86,
+            92
+          ],
+          "snippet": "median[q]=sample[47];spread[q]=sample[86]-sample[47];"
+        },
+        {
+          "file": "network.hpp",
+          "lines": [
+            109,
+            113
+          ],
+          "snippet": "float slope=std::clamp(global_w/(.52f*global_w+.24f*(spread[q]+spread[t])),.78f,1.3f);"
+        },
+        {
+          "file": "cohort.hpp",
+          "lines": [
+            149,
+            155
+          ],
+          "snippet": "reversed.emplace_back(book.pack(StateSeq(states[q].rbegin(),states[q].rend())));"
+        },
+        {
+          "file": "cohort.hpp",
+          "lines": [
+            136,
+            142
+          ],
+          "snippet": "return {sample[n/2],sample[9*n/10]-sample[n/2]};"
+        },
+        {
+          "file": "cohort.hpp",
+          "lines": [
+            167,
+            173
+          ],
+          "snippet": "float slope=std::clamp(global.width/(.64f*global.width+.18f*(a.width+b.width)),.80f,1.22f);"
+        }
+      ]
+    },
+    {
+      "slot": "search_strategy",
+      "concept": "search_strategy/pass_structure/iterative_profile_search/unlisted",
+      "mechanism": "Small mode rebuilds profiles from successive search graphs, and streaming mode enriches query profiles with first-pass targets before searching the database again.",
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            40,
+            46
+          ],
+          "snippet": "graph.make_profiles(graph.raw,36,&columns,false,nullptr,&beliefs);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            44,
+            49
+          ],
+          "snippet": "graph.make_profiles(neighbors,34.5f,&columns,false,&first_space,&next_beliefs,&beliefs);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            51,
+            55
+          ],
+          "snippet": "graph.make_profiles(expanded,35.5f,&columns,false,&final_space,nullptr,&next_beliefs);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            672,
+            682
+          ],
+          "snippet": "for(int pass=0;pass<2;++pass)"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            879,
+            893
+          ],
+          "snippet": "contexts.extend(nodes,examples);"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            928,
+            932
+          ],
+          "snippet": "choose_variants(m,nodes[q].seq,members,std::max(36.f,inclusion));"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            619,
+            630
+          ],
+          "snippet": "Profile p=fit_profile(center,align,cluster[k],sufficient);"
+        }
+      ]
+    }
+  ],
+  "unmapped": [
+    {
+      "slot": "seeding",
+      "description": "Target lookup tries successively longer spaced prefixes according to posting frequencies in the indexed query units and can reject an overfrequent full key.",
+      "evidence": [
+        "distinctive_components[2].evidence[0]",
+        "distinctive_components[2].evidence[1]",
+        "distinctive_components[2].evidence[2]",
+        "rows.index.evidence[11]"
+      ],
+      "reason": "The frequency_adaptive_seed method specifies an occurrence bound in the target database. Here query-side frequencies determine how many letters must match, so the mechanism changes seed acceptance but does not satisfy that condition literally."
+    },
+    {
+      "slot": "seeding",
+      "description": "First-pass target coordinates can be replayed as verified anchors on the second scan.",
+      "evidence": [
+        "rows.search_strategy.evidence[9]",
+        "distinctive_components[3].evidence[6]"
+      ],
+      "reason": "No seeding method covers reuse of a prior alignment position that can independently admit a candidate."
+    },
+    {
+      "slot": "seeding",
+      "description": "An exact whole-sequence lookup can independently anchor a short streamed target.",
+      "evidence": [
+        "rows.seeding.evidence[14]",
+        "rows.input_data.evidence[6]"
+      ],
+      "reason": "The exact key spans the entire target at its actual length, while contiguous_exact_word specifies a fixed word length."
+    },
+    {
+      "slot": "prefilter",
+      "description": "Two weak hits can support an anchor when their separation falls in a window and their query and target advances differ by an allowed amount.",
+      "evidence": [
+        "rows.prefilter.evidence[4]",
+        "formulas[5].evidence[4]"
+      ],
+      "reason": "The two-hit method requires equal diagonals. This rule explicitly admits diagonal displacement and allows sufficiently strong single hits."
+    },
+    {
+      "slot": "prefilter",
+      "description": "A conditional affine-gap corridor score verifies streamed anchors before final local alignment.",
+      "evidence": [
+        "rows.prefilter.evidence[7]",
+        "rows.prefilter.evidence[9]",
+        "comment_code_mismatches[1].evidence[1]",
+        "comment_code_mismatches[1].evidence[2]"
+      ],
+      "reason": "The corridor is a gapped filter for seeded candidates. The banded_local_dp node describes final alignment, and the prefilter slot has no method for this corridor test."
+    },
+    {
+      "slot": "prefilter",
+      "description": "For a long target, the anchor coordinates select a target interval within which the final alignment is computed.",
+      "evidence": [
+        "rows.prefilter.evidence[10]",
+        "formulas[5].evidence[7]",
+        "rows.gapped_alignment.evidence[12]"
+      ],
+      "reason": "No prefilter method describes restricting target coordinates to an anchor-centered interval. A target interval and a diagonal band impose different restrictions on alignment cells."
+    },
+    {
+      "slot": "prefilter",
+      "description": "An alignment between two queries can transfer one query's target anchor to the other query and trigger a fresh target-window alignment.",
+      "evidence": [
+        "distinctive_components[4].evidence[1]",
+        "distinctive_components[4].evidence[2]",
+        "rows.prefilter.evidence[11]",
+        "distinctive_components[4].evidence[3]"
+      ],
+      "reason": "No candidate filter covers transitive proposal of a target position through a third sequence."
+    },
+    {
+      "slot": "scoring_system",
+      "description": "A state-pair score combines profile emission overlap with a fitted context log-odds term and rescales the odds across column centers.",
+      "evidence": [
+        "formulas[3].evidence[2]",
+        "formulas[3].evidence[4]",
+        "rows.scoring_system.evidence[5]",
+        "formulas[3].evidence[8]",
+        "distinctive_components[1].evidence[3]"
+      ],
+      "reason": "The table scores pairs of discrete profile states using a covariance-based fit. The learned residue-similarity method specifies network embeddings, and a residue PSSM scores a query position against a residue."
+    },
+    {
+      "slot": "scoring_system",
+      "description": "Penalized bottleneck paths and degree-normalized walks at several scales propagate indirect alignment evidence into graph ranks.",
+      "evidence": [
+        "formulas[6].evidence[0]",
+        "formulas[6].evidence[3]",
+        "formulas[6].evidence[5]",
+        "formulas[6].evidence[8]",
+        "rows.scoring_system.evidence[12]"
+      ],
+      "reason": "No scoring method covers ranking a pair by paths or walks through other sequence nodes."
+    },
+    {
+      "slot": "scoring_system",
+      "description": "Replicated links between groups of nodes can raise a pair's final graph score.",
+      "evidence": [
+        "formulas[8].evidence[0]",
+        "formulas[8].evidence[3]",
+        "formulas[8].evidence[6]",
+        "rows.scoring_system.evidence[9]"
+      ],
+      "reason": "No scoring method combines repeated intergroup links. The groups contribute ranking evidence without a representative-first database search."
+    },
+    {
+      "slot": "scoring_system",
+      "description": "Streamed comparisons combine base and enriched-profile scores, admit confidence-weighted variant-profile scores, and can receive votes through aligned query neighbors.",
+      "evidence": [
+        "formulas[9].evidence[1]",
+        "rows.scoring_system.evidence[10]",
+        "formulas[9].evidence[5]",
+        "formulas[9].evidence[6]",
+        "rows.scoring_system.evidence[11]"
+      ],
+      "reason": "The PSSM node covers the underlying profile scores. No method covers combining those scores with variant confidence or votes through other queries."
+    },
+    {
+      "slot": "scoring_system",
+      "description": "A high score against the reversed orientation of the particular target can reduce its forward ranking score.",
+      "evidence": [
+        "formulas[4].evidence[7]",
+        "formulas[9].evidence[3]",
+        "formulas[9].evidence[4]"
+      ],
+      "reason": "This pair-specific control modifies the rank separately from fitting the distribution of control scores, and no scoring method describes the penalty."
+    },
+    {
+      "slot": "statistics",
+      "description": "The raw-score conversion subtracts a log-length term, and the reported E-value multiplies the full search space by two raised to minus the final ranking score, including graph-supported increments.",
+      "evidence": [
+        "formulas[1].evidence[2]",
+        "formulas[1].evidence[6]",
+        "formulas[10].evidence[5]"
+      ],
+      "reason": "No method describes this conversion of the composite score. Sequence lengths are not reduced by an expected alignment length, and the output includes an E-value."
+    },
+    {
+      "slot": "search_strategy",
+      "description": "Streaming can collect near-hit and strong target regions after initial alignment, build peer profiles within that cohort, transfer column evidence through shared targets, and rerank the cohort.",
+      "evidence": [
+        "rows.search_strategy.evidence[13]",
+        "distinctive_components[5].evidence[0]",
+        "distinctive_components[5].evidence[2]",
+        "distinctive_components[5].evidence[4]",
+        "distinctive_components[5].evidence[6]",
+        "rows.scoring_system.evidence[12]"
+      ],
+      "reason": "The iterative profile node covers refitting profiles, but no strategy describes this target-cohort reranking step. Its selection follows an initial gapped alignment."
+    }
+  ],
+  "interpretation": "Algorithmic similarity and reference-relative distinctiveness only. Scores depend on the ontology version and the named reference library; they are not percentages, not evidence of code copying or of access to source code, and an unexplained component is not evidence of novelty. draft ontology, not reviewed by a domain expert"
+}

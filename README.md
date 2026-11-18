@@ -60,3 +60,23 @@ awk '!seen[$1]++' hits.tsv > best_hits.tsv
 ## Status
 
 The README usage check uses development data only.
+
+## Implementation
+
+The published implementation contains 2724 lines of code (C++). The builder used `codex-cli 0.169.0`.
+
+## How it works
+
+![Choose the search strategy. Build a sequence graph. Refine profiles and rank. Scan the database twice. Write ranked target hits](docs/flow.svg)
+
+The diagram follows the default command in the frozen source. [Source lines for each step](docs/flow.json).
+
+## Design compared with established tools
+
+![Method comparison for SiltWeaver](docs/ontology.svg)
+
+The largest method-level similarity is **0.422** with blastp, on a scale from 0 to 1. The matrix groups methods by algorithm step. The draft ontology covers 7 reference tools. [Design card](docs/design_card.md) · [Mapped components and evidence](docs/algorithm-overlap.json).
+
+## Code overlap
+
+**768 of 40,059 normalized source tokens (1.9%)** match at least one of 4 established packages. The matcher counts a token once when it occurs in a shared run of 40 tokens with at least eight distinct normalized symbols. Comments and whitespace are removed before matching. [Per-package measurements](docs/code-overlap.json).

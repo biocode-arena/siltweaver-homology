@@ -1,0 +1,19 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 5,
+  "flow_stage_titles": [
+    "Choose the search strategy",
+    "Build a sequence graph",
+    "Refine profiles and rank",
+    "Scan the database twice",
+    "Write ranked target hits"
+  ],
+  "tool": "SiltWeaver",
+  "category": "homology",
+  "ontology_task": "homology",
+  "feed_date": "2026-11-18",
+  "ontology_row_count": 36,
+  "tool_method_count": 17,
+  "ontology_outside_count": 6,
+  "ontology_alt": "SiltWeaver is not ranked in homology (no scored comparison). It uses 17 ontology methods; 6 are outside the reference library (6 published in field)."
+}

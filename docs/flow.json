@@ -1,0 +1,222 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "SiltWeaver",
+  "category": "homology",
+  "author": {
+    "model": "Codex (active authoring session)",
+    "date": "2026-11-18"
+  },
+  "inputs": [
+    {
+      "id": "queries",
+      "label": "Queries",
+      "format": "protein FASTA",
+      "read": true
+    },
+    {
+      "id": "database",
+      "label": "Database",
+      "format": "protein FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "hits",
+      "label": "Ranked hits",
+      "format": "TSV"
+    }
+  ],
+  "stages": [
+    {
+      "id": "choose",
+      "title": "Choose the search strategy",
+      "detail": "Check file sizes before attempting a joint query and database search.",
+      "condition": null,
+      "reads": [
+        "queries",
+        "database"
+      ],
+      "drops": null,
+      "methods": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            143,
+            143
+          ],
+          "snippet": "std::filesystem::file_size(d)<=18000000"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            145,
+            145
+          ],
+          "snippet": "stream_search(q,d,o,n);"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Build a sequence graph",
+      "detail": "Group identical sequences and score direct links among query and database proteins.",
+      "condition": "If small inputs",
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "gapped_alignment/matrix_dp/full_matrix_dp"
+      ],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            14,
+            14
+          ],
+          "snippet": "known.emplace(std::move(key),nodes.size());"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            32,
+            32
+          ],
+          "snippet": "graph.direct_search();"
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Refine profiles and rank",
+      "detail": "Update residue profiles from neighbours and combine direct, neighbourhood and group support.",
+      "condition": "If small inputs",
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "scoring_system/profile_scoring/position_specific_score_matrix"
+      ],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            59,
+            59
+          ],
+          "snippet": "Graph refined=graph.profile_graph(deep_space);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            62,
+            62
+          ],
+          "snippet": "MultipleWalks neighborhoods(refined);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            83,
+            83
+          ],
+          "snippet": "for(auto &partition:groups) partition.accumulate(q,replicated);"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "title": "Scan the database twice",
+      "detail": "Build spaced-seed query indices and rescan the database with updated profiles.",
+      "condition": "If large inputs",
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "index/word_tables/query_word_table",
+        "seeding/exact_words/spaced_seed",
+        "seeding/inexact_words/neighbourhood_words",
+        "seeding/position_sampling/seed_position_sampling"
+      ],
+      "evidence": [
+        {
+          "file": "stream.hpp",
+          "lines": [
+            672,
+            672
+          ],
+          "snippet": "for(int pass=0;pass<2;++pass)"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            680,
+            680
+          ],
+          "snippet": "indices.emplace_back(units,Pattern{0,1,3,5,6,8},"
+        },
+        {
+          "file": "stream.hpp",
+          "lines": [
+            686,
+            686
+          ],
+          "snippet": "FastaReader db(database);Protein p;"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Write ranked target hits",
+      "detail": "Trim and sort hits for each query, then write target names, estimated E-values and bit scores.",
+      "condition": null,
+      "reads": [],
+      "drops": null,
+      "methods": [],
+      "evidence": [
+        {
+          "file": "report.hpp",
+          "lines": [
+            40,
+            40
+          ],
+          "snippet": "trim(hits); std::sort(hits.begin(),hits.end(),better);"
+        },
+        {
+          "file": "report.hpp",
+          "lines": [
+            44,
+            44
+          ],
+          "snippet": "std::exp2(-double(h.bits))"
+        }
+      ]
+    }
+  ],
+  "loops": [],
+  "bypass": [],
+  "rows": [
+    [
+      "choose"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "profile"
+    ],
+    [
+      "stream"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "source": {
+    "files": [
+      "report.hpp",
+      "run.sh",
+      "search.cpp",
+      "stream.hpp"
+    ]
+  }
+}
